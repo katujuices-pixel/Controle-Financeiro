@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controle Financeiro 2027 — Projeção Anual</title>
+  <style>
+    :root {
+      --bg: #121d33;
+      --sidebar-bg: #0d1628;
+      --surface: #18253f;
+      --surface-alt: #203152;
+      --text: #edf3ff;
+      --muted: #9eb3d6;
+      --border: #2e436d;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.16);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.16);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.16);
+      --gold: #fbbf24;
+      --gold-soft: rgba(251, 191, 36, 0.16);
+      --purple: #a78bfa;
+      --radius: 14px;
+      --shadow: 0 8px 24px rgba(4, 10, 22, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* Sidebar esquerda */
+    .sidebar {
+      width: 260px;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border);
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      flex-shrink: 0;
+      overflow-y: auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--cyan));
+      color: #0b1220;
+      font-weight: 800;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .cloud-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--green);
+      width: fit-content;
+    }
+
+    .cloud-indicator .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .cloud-indicator.saving {
+      color: var(--gold);
+    }
+    .cloud-indicator.saving .dot {
+      background: var(--gold);
+    }
+
+    .cloud-indicator.error {
+      color: var(--red);
+    }
+    .cloud-indicator.error .dot {
+      background: var(--red);
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-link {
+      color: var(--muted);
+      text-decoration: none;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-link:hover {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .sidebar-actions {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .user-email {
+      font-size: 0.72rem;
+      color: var(--muted);
+      word-break: break-all;
+      margin-bottom: 4px;
+    }
+
+    /* Área principal */
+    .main {
+      flex: 1;
+      padding: 24px 28px;
+      max-width: 1280px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      overflow-x: hidden;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-top: 8px;
+    }
+
+    .kpi-value.positive {
+      color: var(--green);
+    }
+
+    .kpi-value.negative {
+      color: var(--red);
+    }
+
+    .kpi-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .card-header h2 {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .card-header p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-cyan {
+      background: var(--cyan-soft);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .badge-red {
+      background: var(--red-soft);
+      color: var(--red);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+    }
+
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .field label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    input, select {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      outline: none;
+      width: 100%;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--cyan);
+    }
+
+    .cell-input {
+      width: 115px;
+      text-align: right;
+      padding: 6px 8px;
+      font-size: 0.82rem;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:hover {
+      opacity: 0.92;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .btn-danger {
+      background: var(--red-soft);
+      color: var(--red);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      padding: 6px 10px;
+      font-size: 0.75rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: var(--surface-alt);
+    }
+
+    th.num, td.num {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .chart-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    #balanceChart {
+      width: 100%;
+      min-width: 520px;
+      height: auto;
+      display: block;
+    }
+
+    /* Barras de Categoria e Metas */
+    .cat-bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .cat-bar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      gap: 8px;
+    }
+
+    .cat-bar-track {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .cat-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .goal-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .goal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .goal-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .goal-inline-edit {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .goal-inline-edit input {
+      width: 125px;
+      padding: 6px 8px;
+      font-size: 0.8rem;
+    }
+
+    /* Modal de Login */
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 13, 25, 0.88);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .auth-overlay.hidden {
+      display: none;
+    }
+
+    .auth-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px;
+      width: 100%;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .auth-box h2 {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .auth-box p {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .auth-error {
+      background: var(--red-soft);
+      color: var(--red);
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--sidebar-bg);
+      color: var(--text);
+      border: 1px solid var(--cyan);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: none;
+      z-index: 90;
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    @media (max-width: 860px) {
+      body {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .sidebar-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      .main {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Tela de Login Firebase (com opção de continuar offline/local) -->
+  <div id="authOverlay" class="auth-overlay hidden">
+    <div class="auth-box">
+      <h2>Controle Financeiro 2027</h2>
+      <p>Entre com seu e-mail e senha para sincronizar seus dados no Firebase.</p>
+      <div id="authError" class="auth-error"></div>
+      <form id="authForm" class="form-row" style="flex-direction:column;align-items:stretch;">
+        <div class="field">
+          <label for="authEmail">E-mail</label>
+          <input type="email" id="authEmail" required placeholder="seu@email.com" />
+        </div>
+        <div class="field">
+          <label for="authPassword">Senha</label>
+          <input type="password" id="authPassword" required minlength="6" placeholder="Mínimo 6 caracteres" />
+        </div>
+        <button type="submit" class="btn btn-primary">Entrar</button>
+        <button type="button" id="btnRegister" class="btn btn-ghost">Criar Conta</button>
+        <button type="button" id="btnSkipLogin" class="btn btn-ghost" style="font-size:0.75rem;color:var(--muted);">Continuar usando localmente (sem login)</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Sidebar Esquerda -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">R$</div>
+      <div>
+        <h1>Controle Financeiro 2027</h1>
+        <p>Planejamento Anual • Estudos</p>
+      </div>
+    </div>
+
+    <div id="cloudIndicator" class="cloud-indicator">
+      <span class="dot"></span>
+      <span id="cloudText">Salvo localmente</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a class="nav-link" href="#sec-resumo">Resumo &amp; Gráficos</a>
+      <a class="nav-link" href="#sec-receitas">1. Receitas / Entradas</a>
+      <a class="nav-link" href="#sec-fixos">2. Custos Fixos</a>
+      <a class="nav-link" href="#sec-mensal">3. Cartões &amp; Fechamento</a>
+    </nav>
+
+    <div class="sidebar-actions">
+      <div id="userEmail" class="user-email">Modo local</div>
+      <button type="button" class="btn btn-primary" onclick="exportData()">Exportar</button>
+      <button type="button" class="btn btn-ghost" onclick="resetAll()">Zerar Dados</button>
+      <button type="button" class="btn btn-ghost" id="btnLogout" onclick="handleLogout()">Sair / Login</button>
+    </div>
+  </aside>
+
+  <!-- Conteúdo Principal -->
+  <main class="main">
+
+    <!-- Resumo / Indicadores -->
+    <section id="sec-resumo" class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Custo Médio Mensal</div>
+        <div class="kpi-value negative" id="kpiAvgExpense">R$ 0,00</div>
+        <div class="kpi-sub" id="kpiAvgExpenseSub">Total no ano: R$ 0,00</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Saldo Final (Dez/2027)</div>
+        <div class="kpi-value" id="kpiEnd">R$ 0,00</div>
+        <div class="kpi-sub" id="kpiSafetyAlert">Projeção após os 12 meses</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Autonomia Estimada</div>
+        <div class="kpi-value" id="kpiRunway" style="color:var(--cyan);">—</div>
+        <div class="kpi-sub" id="kpiRunwaySub">Com base no gasto médio atual</div>
+      </div>
+    </section>
+
+    <!-- Gráfico de Projeção Anual -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>Curva de Saldo — Projeção 2027</h2>
+          <p>Evolução acumulada • Linha dourada = Reserva Mínima</p>
+        </div>
+        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;">
+          <span class="badge badge-cyan" id="breakMonthBadge">Caixa OK</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <label for="safetyFloorInput" style="font-size:0.7rem;color:var(--muted);font-weight:700;white-space:nowrap;">Reserva (R$):</label>
+            <input id="safetyFloorInput" type="number" step="100" value="3000" style="width:95px;padding:4px 8px;font-size:0.75rem;text-align:right;" />
+          </div>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <svg id="balanceChart" viewBox="0 0 920 270" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+    </section>
+
+    <!-- Seção 1 e Seção 2 lado a lado (empilham no celular/tablet) -->
+    <div class="grid-2">
+      <!-- Seção Única: Receitas / Entradas -->
+      <section id="sec-receitas" class="card">
+        <div class="card-header">
+          <div>
+            <h2>1. Receitas / Entradas</h2>
+            <p>Rescisão, FGTS, seguro-desemprego ou bicos de 2027</p>
+          </div>
+          <span class="badge badge-cyan" id="totalIncomesBadge">Total: R$ 0,00</span>
+        </div>
+
+        <form class="form-row" onsubmit="addIncome(event)">
+          <div class="field" style="flex: 2; min-width: 160px;">
+            <label for="incDesc">Descrição</label>
+            <input type="text" id="incDesc" required placeholder="Ex.: Rescisão, FGTS, Freelance" />
+          </div>
+          <div class="field">
+            <label for="incCat">Categoria</label>
+            <select id="incCat">
+              <option value="Rescisão / FGTS">Rescisão / FGTS</option>
+              <option value="Seguro-Desemprego">Seguro-Desemprego</option>
+              <option value="Reserva / Guardado">Reserva / Guardado</option>
+              <option value="Renda Extra / Bico">Renda Extra / Bico</option>
+              <option value="Outros">Outros</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="incVal">Valor (R$)</label>
+            <input type="number" id="incVal" step="0.01" required placeholder="0,00" />
+          </div>
+          <div class="field">
+            <label for="incMonth">Mês</label>
+            <select id="incMonth"></select>
+          </div>
+          <button type="submit" class="btn btn-primary">Adicionar</button>
+          <label style="width:100%;display:flex;align-items:center;gap:8px;font-size:0.78rem;color:var(--muted);cursor:pointer;margin-top:2px;">
+            <input type="checkbox" id="incRepeatAll" style="width:16px;height:16px;accent-color:var(--cyan);cursor:pointer;" />
+            <span>Espelhar todos os meses (Jan/2027 a Dez/2027)</span>
+          </label>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mês</th>
+                <th>Descrição</th>
+                <th>Categoria</th>
+                <th class="num">Valor</th>
+                <th class="num">Ação</th>
+              </tr>
+            </thead>
+            <tbody id="incomesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Custos Fixos Mensais -->
+      <section id="sec-fixos" class="card">
+        <div class="card-header">
+          <div>
+            <h2>2. Custos Fixos Mensais</h2>
+            <p>Repetidos de Jan a Dez • Edite o valor direto na tabela</p>
+          </div>
+          <span class="badge badge-red" id="fixedTotalBadge">Fixo: R$ 0,00 / mês</span>
+        </div>
+        <form class="form-row" onsubmit="addFixed(event)">
+          <div class="field" style="flex: 2; min-width: 160px;">
+            <label for="fixDesc">Descrição</label>
+            <input type="text" id="fixDesc" required placeholder="Ex.: Aluguel, Parcela do Carro" />
+          </div>
+          <div class="field">
+            <label for="fixCat">Categoria</label>
+            <select id="fixCat">
+              <option value="Moradia">Moradia</option>
+              <option value="Transporte">Transporte</option>
+              <option value="Estudos">Estudos</option>
+              <option value="Saúde">Saúde</option>
+              <option value="Assinaturas">Assinaturas</option>
+              <option value="Outros">Outros</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fixVal">Valor Mensal (R$)</label>
+            <input type="number" id="fixVal" step="0.01" required placeholder="0,00" />
+          </div>
+          <button type="submit" class="btn btn-primary">Adicionar</button>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Descrição</th>
+                <th>Categoria</th>
+                <th class="num">Valor Mensal</th>
+                <th class="num">Ano (12x)</th>
+                <th class="num">Ação</th>
+              </tr>
+            </thead>
+            <tbody id="fixedBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- Grade Anual Simplificada + Lançamento por Cartão -->
+    <section id="sec-mensal" class="card">
+      <div class="card-header">
+        <div>
+          <h2>3. Cartões de Crédito &amp; Fechamento Mensal 2027</h2>
+          <p>Lance cada cartão separado (ex.: Inter, Nubank, Bradesco) e o sistema soma automaticamente no fechamento do mês</p>
+        </div>
+        <span class="badge badge-red" id="cardsTotalBadge">Total cartões no ano: R$ 0,00</span>
+      </div>
+
+      <form class="form-row" onsubmit="addCardExpense(event)">
+        <div class="field" style="flex: 2; min-width: 170px;">
+          <label for="cardName">Cartão de Crédito</label>
+          <input type="text" id="cardName" list="cardSuggestions" required placeholder="Ex.: Nubank, Inter, Bradesco" />
+          <datalist id="cardSuggestions">
+            <option value="Nubank"></option>
+            <option value="Inter"></option>
+            <option value="Bradesco"></option>
+            <option value="Itaú"></option>
+            <option value="C6 Bank"></option>
+          </datalist>
+        </div>
+        <div class="field">
+          <label for="cardMonth">Mês da Fatura</label>
+          <select id="cardMonth"></select>
+        </div>
+        <div class="field">
+          <label for="cardVal">Valor da Fatura (R$)</label>
+          <input type="number" id="cardVal" step="0.01" required placeholder="0,00" />
+        </div>
+        <button type="submit" class="btn btn-primary">Adicionar Cartão</button>
+      </form>
+
+      <div class="table-wrap" style="margin-bottom:8px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Mês</th>
+              <th>Cartão</th>
+              <th class="num">Valor da Fatura (R$)</th>
+              <th class="num">Ação</th>
+            </tr>
+          </thead>
+          <tbody id="cardsBody"></tbody>
+        </table>
+      </div>
+
+      <div id="cardsSummaryWrap" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px;"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Mês</th>
+              <th class="num">Entradas</th>
+              <th class="num">Custos Fixos</th>
+              <th class="num">Total Cartões (R$)</th>
+              <th class="num">Pix / Avulsos (R$)</th>
+              <th class="num">Gasto do Mês</th>
+              <th class="num">Saldo do Mês</th>
+              <th class="num">Saldo Acumulado</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="monthsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBGVf907AzgRWilLrVWpYcHFJ-NtDL9t-k",
+      authDomain: "central-de-metas.firebaseapp.com",
+      projectId: "central-de-metas",
+      storageBucket: "central-de-metas.firebasestorage.app",
+      messagingSenderId: "934644069089",
+      appId: "1:934644069089:web:ad7a2f5fae8a749aa2fda0",
+      measurementId: "G-H3680KTNM1"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const MONTHS = [
+      'Jan/2027', 'Fev/2027', 'Mar/2027', 'Abr/2027',
+      'Mai/2027', 'Jun/2027', 'Jul/2027', 'Ago/2027',
+      'Set/2027', 'Out/2027', 'Nov/2027', 'Dez/2027'
+    ];
+    const STORAGE_LOCAL_KEY = 'controle_financeiro_2027_local_v1';
+
+    function createEmptyState() {
+      return {
+        safetyFloor: 3000,
+        incomes: [],
+        fixed: [
+          { id: 1, desc: 'Aluguel', category: 'Moradia', value: 0 },
+          { id: 2, desc: 'Parcela do Carro', category: 'Transporte', value: 0 }
+        ],
+        cardEntries: [],
+        months: MONTHS.map(() => ({ card: 0, pix: 0 }))
+      };
+    }
+
+    function normalizeState(parsed) {
+      const incomes = Array.isArray(parsed.incomes) ? [...parsed.incomes] : [];
+      if (parsed.initial) {
+        const legacy = [
+          { label: 'Rescisão', val: Number(parsed.initial.rescisao || 0) },
+          { label: 'FGTS', val: Number(parsed.initial.fgts || 0) },
+          { label: 'Outros já guardados', val: Number(parsed.initial.outros || 0) }
+        ];
+        legacy.forEach((item, idx) => {
+          if (item.val > 0) {
+            incomes.push({
+              id: Date.now() + idx,
+              desc: item.label,
+              category: 'Rescisão / FGTS',
+              value: item.val,
+              monthIndex: 0
+            });
+          }
+        });
+      }
+      return {
+        safetyFloor: parsed.safetyFloor !== undefined ? Number(parsed.safetyFloor) : 3000,
+        incomes: incomes.map(inc => ({
+          ...inc,
+          category: inc.category || 'Outros',
+          monthIndex: Number(inc.monthIndex || 0)
+        })),
+        fixed: Array.isArray(parsed.fixed)
+          ? parsed.fixed.map(f => ({ ...f, category: f.category || 'Outros' }))
+          : createEmptyState().fixed,
+        cardEntries: Array.isArray(parsed.cardEntries)
+          ? parsed.cardEntries.map(c => ({
+              id: c.id || Date.now() + Math.random(),
+              name: c.name || 'Cartão',
+              monthIndex: Number(c.monthIndex || 0),
+              value: Number(c.value || 0)
+            }))
+          : [],
+        months: Array.isArray(parsed.months) && parsed.months.length === 12
+          ? parsed.months
+          : MONTHS.map(() => ({ card: 0, pix: 0 }))
+      };
+    }
+
+    function loadLocalBackup() {
+      try {
+        const raw = localStorage.getItem(STORAGE_LOCAL_KEY);
+        return raw ? normalizeState(JSON.parse(raw)) : createEmptyState();
+      } catch {
+        return createEmptyState();
+      }
+    }
+
+    let state = loadLocalBackup();
+    let currentUser = null;
+    let saveTimer = null;
+
+    function fmtBRL(value) {
+      const num = Number(value || 0);
+      return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function setCloudStatus(status, label) {
+      const ind = document.getElementById('cloudIndicator');
+      const txt = document.getElementById('cloudText');
+      ind.className = 'cloud-indicator' + (status === 'saved' ? '' : ' ' + status);
+      txt.textContent = label;
+    }
+
+    async function loadUserData(uid) {
+      setCloudStatus('saving', 'Carregando...');
+      try {
+        const ref = doc(db, 'users', uid, 'financeiro2027', 'estado');
+        const snap = await getDoc(ref);
+        if (snap.exists()) {
+          state = normalizeState(snap.data());
+          localStorage.setItem(STORAGE_LOCAL_KEY, JSON.stringify(state));
+        }
+        renderAll();
+        setCloudStatus('saved', 'Salvo na nuvem');
+      } catch (err) {
+        console.error(err);
+        setCloudStatus('error', 'Modo local ativo');
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_LOCAL_KEY, JSON.stringify(state));
+      } catch {}
+      if (!currentUser) {
+        setCloudStatus('saved', 'Salvo localmente');
+        return;
+      }
+      setCloudStatus('saving', 'Salvando...');
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        try {
+          const ref = doc(db, 'users', currentUser.uid, 'financeiro2027', 'estado');
+          await setDoc(ref, state);
+          setCloudStatus('saved', 'Salvo na nuvem');
+        } catch (err) {
+          console.error(err);
+          setCloudStatus('error', 'Erro ao salvar');
+        }
+      }, 450);
+    }
+
+    function populateMonthSelect() {
+      const opts = MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join('');
+      document.getElementById('incMonth').innerHTML = opts;
+      const cardSel = document.getElementById('cardMonth');
+      if (cardSel) cardSel.innerHTML = opts;
+      const kpiSel = document.getElementById('kpiMonthSelect');
+      if (kpiSel) {
+        const prev = kpiSel.value;
+        kpiSel.innerHTML = opts;
+        if (prev !== '') kpiSel.value = prev;
+      }
+    }
+
+    function getCardsTotalForMonth(monthIndex) {
+      return state.cardEntries
+        .filter(c => Number(c.monthIndex) === monthIndex)
+        .reduce((sum, c) => sum + Number(c.value || 0), 0);
+    }
+
+    function getTotalCardsYear() {
+      return state.cardEntries.reduce((sum, c) => sum + Number(c.value || 0), 0);
+    }
+
+    function getTotalIncomes() {
+      return state.incomes.reduce((sum, item) => sum + Number(item.value || 0), 0);
+    }
+
+    function getFixedMonthlyTotal() {
+      return state.fixed.reduce((sum, item) => sum + Number(item.value || 0), 0);
+    }
+
+    function calculateProjection() {
+      const fixedTotal = getFixedMonthlyTotal();
+      let balance = 0;
+      let peakBalance = 0;
+      let peakLabel = 'Jan/2027';
+      let totalExpensesYear = 0;
+
+      const rows = MONTHS.map((name, i) => {
+        const monthIncomes = state.incomes
+          .filter(inc => Number(inc.monthIndex) === i)
+          .reduce((sum, inc) => sum + Number(inc.value || 0), 0);
+
+        const card = getCardsTotalForMonth(i) + Number(state.months[i]?.card || 0);
+        const pix = Number(state.months[i]?.pix || 0);
+        const expense = fixedTotal + card + pix;
+        const monthDelta = monthIncomes - expense;
+        totalExpensesYear += expense;
+        balance = balance + monthDelta;
+
+        if (i === 0 || balance >= peakBalance) {
+          peakBalance = balance;
+          peakLabel = name;
+        }
+
+        return { index: i, name, incomes: monthIncomes, fixed: fixedTotal, card, pix, expense, monthDelta, balance };
+      });
+
+      const avgExpense = totalExpensesYear / 12;
+      const totalAvailable = getTotalIncomes();
+      const runwayMonths = avgExpense > 0 ? totalAvailable / avgExpense : 0;
+
+      return {
+        totalAvailable,
+        fixedTotal,
+        peakBalance,
+        peakLabel,
+        endBalance: rows[11].balance,
+        avgExpense,
+        runwayMonths,
+        rows
+      };
+    }
+
+    window.addIncome = function (event) {
+      event.preventDefault();
+      const desc = document.getElementById('incDesc').value.trim();
+      const category = document.getElementById('incCat').value;
+      const value = parseFloat(document.getElementById('incVal').value || '0');
+      const monthIndex = parseInt(document.getElementById('incMonth').value, 10);
+      const repeatAll = document.getElementById('incRepeatAll').checked;
+      if (!desc || isNaN(value) || value <= 0) return;
+
+      if (repeatAll) {
+        const baseId = Date.now();
+        for (let m = 0; m < 12; m++) {
+          state.incomes.push({ id: baseId + m, desc, category, value, monthIndex: m });
+        }
+      } else {
+        state.incomes.push({ id: Date.now(), desc, category, value, monthIndex });
+      }
+
+      document.getElementById('incDesc').value = '';
+      document.getElementById('incVal').value = '';
+      document.getElementById('incRepeatAll').checked = false;
+      saveState();
+      renderAll();
+      showToast(repeatAll ? 'Receita espelhada de Jan a Dez!' : 'Receita adicionada!');
+    };
+
+    window.removeIncome = function (id) {
+      state.incomes = state.incomes.filter(item => item.id !== id);
+      saveState();
+      renderAll();
+      showToast('Receita removida.');
+    };
+
+    window.addFixed = function (event) {
+      event.preventDefault();
+      const desc = document.getElementById('fixDesc').value.trim();
+      const category = document.getElementById('fixCat').value;
+      const value = parseFloat(document.getElementById('fixVal').value || '0');
+      if (!desc || isNaN(value) || value < 0) return;
+
+      state.fixed.push({ id: Date.now(), desc, category, value });
+      document.getElementById('fixDesc').value = '';
+      document.getElementById('fixVal').value = '';
+      saveState();
+      renderAll();
+      showToast('Custo fixo adicionado!');
+    };
+
+    window.removeFixed = function (id) {
+      state.fixed = state.fixed.filter(item => item.id !== id);
+      saveState();
+      renderAll();
+      showToast('Custo fixo removido.');
+    };
+
+    window.updateFixedValue = function (id, rawVal) {
+      const target = state.fixed.find(item => item.id === id);
+      if (!target) return;
+      target.value = parseFloat(rawVal || '0') || 0;
+      const annualEl = document.getElementById(`fix-annual-${id}`);
+      if (annualEl) annualEl.textContent = fmtBRL(target.value * 12);
+      document.getElementById('fixedTotalBadge').textContent = `Total fixo: ${fmtBRL(getFixedMonthlyTotal())} / mês`;
+      saveState();
+      renderSummaryAndChart();
+      renderMonthsTable();
+    };
+
+    window.updateMonthCell = function (index, field, rawVal) {
+      if (!state.months[index]) state.months[index] = { card: 0, pix: 0 };
+      state.months[index][field] = parseFloat(rawVal || '0') || 0;
+      saveState();
+      renderSummaryAndChart();
+      const proj = calculateProjection();
+      proj.rows.forEach((row, i) => {
+        const expEl = document.getElementById(`m-exp-${i}`);
+        const delEl = document.getElementById(`m-del-${i}`);
+        const balEl = document.getElementById(`m-bal-${i}`);
+        if (expEl) expEl.textContent = fmtBRL(row.expense);
+        if (delEl) {
+          delEl.textContent = fmtBRL(row.monthDelta);
+          delEl.style.color = row.monthDelta < 0 ? 'var(--red)' : 'var(--green)';
+        }
+        if (balEl) {
+          balEl.textContent = fmtBRL(row.balance);
+          balEl.style.color = row.balance < 0 ? 'var(--red)' : 'var(--green)';
+        }
+      });
+    };
+
+    window.addCardExpense = function (event) {
+      event.preventDefault();
+      const name = document.getElementById('cardName').value.trim();
+      const monthIndex = parseInt(document.getElementById('cardMonth').value, 10) || 0;
+      const value = parseFloat(document.getElementById('cardVal').value || '0');
+      if (!name || isNaN(value) || value < 0) return;
+
+      state.cardEntries.push({ id: Date.now(), name, monthIndex, value });
+      document.getElementById('cardVal').value = '';
+      saveState();
+      renderAll();
+      showToast('Fatura do cartão adicionada!');
+    };
+
+    window.updateCardExpenseValue = function (id, rawVal) {
+      const target = state.cardEntries.find(c => c.id === id);
+      if (!target) return;
+      target.value = parseFloat(rawVal || '0') || 0;
+      document.getElementById('cardsTotalBadge').textContent = `Total cartões no ano: ${fmtBRL(getTotalCardsYear())}`;
+      saveState();
+      renderMonthsTable();
+      renderSummaryAndChart();
+    };
+
+    window.removeCardExpense = function (id) {
+      state.cardEntries = state.cardEntries.filter(c => c.id !== id);
+      saveState();
+      renderAll();
+      showToast('Fatura removida.');
+    };
+
+    window.exportData = function () {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'controle-financeiro-2027.json';
+      a.click();
+      showToast('Arquivo exportado!');
+    };
+
+    window.resetAll = function () {
+      state = createEmptyState();
+      saveState();
+      renderAll();
+      showToast('Dados zerados.');
+    };
+
+    window.handleLogout = async function () {
+      if (currentUser) {
+        await signOut(auth);
+        currentUser = null;
+      }
+      document.getElementById('authOverlay').classList.remove('hidden');
+    };
+
+    function renderIncomesTable() {
+      const tbody = document.getElementById('incomesBody');
+      document.getElementById('totalIncomesBadge').textContent = `Total de entradas: ${fmtBRL(getTotalIncomes())}`;
+      if (!state.incomes.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);">Nenhuma receita cadastrada ainda. Adicione rescisão, FGTS, seguro ou bicos acima.</td></tr>`;
+        return;
+      }
+      const sorted = [...state.incomes].sort((a, b) => a.monthIndex - b.monthIndex);
+      tbody.innerHTML = sorted.map(item => `
+        <tr>
+          <td>${MONTHS[item.monthIndex]}</td>
+          <td><strong>${escapeHtml(item.desc)}</strong></td>
+          <td><span class="badge badge-cyan">${escapeHtml(item.category || 'Outros')}</span></td>
+          <td class="num" style="color:var(--green);font-weight:700;">${fmtBRL(item.value)}</td>
+          <td class="num"><button type="button" class="btn btn-danger" onclick="removeIncome(${item.id})">Remover</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderFixedTable() {
+      const tbody = document.getElementById('fixedBody');
+      const badge = document.getElementById('fixedTotalBadge');
+      if (badge) badge.textContent = `Fixo: ${fmtBRL(getFixedMonthlyTotal())} / mês`;
+      if (!tbody) return;
+      if (!state.fixed.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);">Nenhum custo fixo cadastrado ainda.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.fixed.map(item => `
+        <tr>
+          <td><strong>${escapeHtml(item.desc)}</strong></td>
+          <td><span class="badge badge-red">${escapeHtml(item.category || 'Outros')}</span></td>
+          <td class="num">
+            <input class="cell-input" type="number" step="0.01" value="${item.value}" oninput="updateFixedValue(${item.id}, this.value)" />
+          </td>
+          <td class="num" id="fix-annual-${item.id}">${fmtBRL(Number(item.value || 0) * 12)}</td>
+          <td class="num"><button type="button" class="btn btn-danger" onclick="removeFixed(${item.id})">Remover</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderCardsTable() {
+      const tbody = document.getElementById('cardsBody');
+      const badge = document.getElementById('cardsTotalBadge');
+      const summaryWrap = document.getElementById('cardsSummaryWrap');
+      if (badge) badge.textContent = `Total cartões no ano: ${fmtBRL(getTotalCardsYear())}`;
+      if (summaryWrap) {
+        const byCard = {};
+        state.cardEntries.forEach(c => {
+          const key = (c.name || 'Cartão').trim();
+          byCard[key] = (byCard[key] || 0) + Number(c.value || 0);
+        });
+        const cardTotals = Object.entries(byCard).sort((a, b) => b[1] - a[1]);
+        summaryWrap.innerHTML = cardTotals.length
+          ? cardTotals.map(([name, total]) => `<span class="badge badge-cyan">${escapeHtml(name)}: ${fmtBRL(total)}/ano</span>`).join('')
+          : '';
+      }
+      if (!tbody) return;
+      if (!state.cardEntries.length) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--muted);">Nenhum cartão lançado ainda. Adicione acima (ex.: Inter, Nubank, Bradesco).</td></tr>`;
+        return;
+      }
+      const sorted = [...state.cardEntries].sort((a, b) => a.monthIndex - b.monthIndex);
+      tbody.innerHTML = sorted.map(c => `
+        <tr>
+          <td>${MONTHS[c.monthIndex]}</td>
+          <td><strong>${escapeHtml(c.name)}</strong></td>
+          <td class="num">
+            <input class="cell-input" type="number" step="0.01" value="${c.value}" oninput="updateCardExpenseValue(${c.id}, this.value)" />
+          </td>
+          <td class="num"><button type="button" class="btn btn-danger" onclick="removeCardExpense(${c.id})">Remover</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderMonthsTable() {
+      const proj = calculateProjection();
+      const floor = Number(state.safetyFloor ?? 3000);
+      const tbody = document.getElementById('monthsBody');
+      tbody.innerHTML = proj.rows.map((row, i) => {
+        let statusBadge = '<span class="badge" style="background:var(--green-soft);color:var(--green);">Sobrou</span>';
+        if (row.balance < 0) {
+          statusBadge = '<span class="badge badge-red">Déficit</span>';
+        } else if (row.balance < floor || row.monthDelta < 0) {
+          statusBadge = '<span class="badge" style="background:var(--gold-soft);color:var(--gold);">Aperta</span>';
+        }
+        return `
+        <tr>
+          <td><strong>${row.name}</strong></td>
+          <td class="num" style="color:${row.incomes > 0 ? 'var(--green)' : 'var(--muted)'};font-weight:${row.incomes > 0 ? '700' : '400'};">${fmtBRL(row.incomes)}</td>
+          <td class="num">${fmtBRL(row.fixed)}</td>
+          <td class="num" style="font-weight:700;color:var(--cyan);">${fmtBRL(row.card)}</td>
+          <td class="num">
+            <input class="cell-input" type="number" step="0.01" value="${row.pix}" oninput="updateMonthCell(${i}, 'pix', this.value)" />
+          </td>
+          <td class="num" id="m-exp-${i}" style="font-weight:700;">${fmtBRL(row.expense)}</td>
+          <td class="num" id="m-del-${i}" style="font-weight:700;color:${row.monthDelta < 0 ? 'var(--red)' : 'var(--green)'};">${fmtBRL(row.monthDelta)}</td>
+          <td class="num" id="m-bal-${i}" style="font-weight:800;color:${row.balance < 0 ? 'var(--red)' : 'var(--green)'};">${fmtBRL(row.balance)}</td>
+          <td>${statusBadge}</td>
+        </tr>
+      `;
+      }).join('');
+    }
+
+    function renderBarCompareSVG(proj) {
+      const svg = document.getElementById('barCompareChart');
+      if (!svg) return;
+      const W = 920, H = 270, padL = 70, padR = 25, padT = 25, padB = 40;
+      const chartW = W - padL - padR, chartH = H - padT - padB;
+      const maxVal = Math.max(1000, ...proj.rows.map(r => Math.max(r.incomes, r.expense)));
+      const slotW = chartW / proj.rows.length;
+      const barW = Math.min(20, slotW * 0.32);
+
+      const bars = proj.rows.map((r, i) => {
+        const cx = padL + i * slotW + slotW / 2;
+        const incH = (r.incomes / maxVal) * chartH;
+        const expH = (r.expense / maxVal) * chartH;
+        return `
+          <rect x="${(cx - barW - 2).toFixed(1)}" y="${(padT + chartH - incH).toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(2, incH).toFixed(1)}" rx="3" fill="#34d399" />
+          <rect x="${(cx + 2).toFixed(1)}" y="${(padT + chartH - expH).toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(2, expH).toFixed(1)}" rx="3" fill="#f87171" />
+          <text x="${cx.toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="#9eb3d6" font-size="11" font-weight="600">${r.name.slice(0, 3)}</text>
+        `;
+      }).join('');
+
+      svg.innerHTML = `
+        <line x1="${padL}" y1="${padT + chartH}" x2="${W - padR}" y2="${padT + chartH}" stroke="#2e436d" />
+        <text x="${padL - 10}" y="${padT + 4}" text-anchor="end" fill="#9eb3d6" font-size="10">${(maxVal / 1000).toFixed(1)}k</text>
+        <text x="${padL - 10}" y="${padT + chartH + 4}" text-anchor="end" fill="#9eb3d6" font-size="10">0</text>
+        ${bars}
+      `;
+    }
+
+    function renderChartSVG(proj) {
+      const svg = document.getElementById('balanceChart');
+      const floor = Number(state.safetyFloor ?? 3000);
+      const points = proj.rows.map(r => ({ label: r.name.slice(0, 3), value: r.balance }));
+      const W = 920, H = 270, padL = 70, padR = 25, padT = 25, padB = 40;
+      const chartW = W - padL - padR, chartH = H - padT - padB;
+
+      const vals = points.map(p => p.value);
+      let minV = Math.min(0, ...vals);
+      let maxV = Math.max(1000, floor, ...vals);
+      if (maxV === minV) maxV = minV + 1000;
+
+      const xAt = i => padL + (i / (points.length - 1)) * chartW;
+      const yAt = v => padT + ((maxV - v) / (maxV - minV)) * chartH;
+
+      const polyline = points.map((p, i) => `${xAt(i).toFixed(1)},${yAt(p.value).toFixed(1)}`).join(' ');
+      const area = `${xAt(0).toFixed(1)},${yAt(minV).toFixed(1)} ${polyline} ${xAt(points.length - 1).toFixed(1)},${yAt(minV).toFixed(1)}`;
+      const zeroY = yAt(0);
+      const floorY = yAt(floor);
+
+      svg.innerHTML = `
+        <line x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${W - padR}" y2="${zeroY.toFixed(1)}" stroke="#2e436d" stroke-dasharray="4 4" />
+        <line x1="${padL}" y1="${floorY.toFixed(1)}" x2="${W - padR}" y2="${floorY.toFixed(1)}" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="6 4" />
+        <text x="${W - padR}" y="${(floorY - 6).toFixed(1)}" text-anchor="end" fill="#fbbf24" font-size="10" font-weight="700">Reserva: ${fmtBRL(floor)}</text>
+        <polygon points="${area}" fill="rgba(56, 189, 248, 0.14)" />
+        <polyline points="${polyline}" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+        ${points.map((p, i) => {
+          const x = xAt(i), y = yAt(p.value);
+          const color = p.value < 0 ? '#f87171' : (p.value < floor ? '#fbbf24' : '#34d399');
+          return `
+            <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${color}" stroke="#0d1628" stroke-width="2" />
+            <text x="${x.toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="#9eb3d6" font-size="11" font-weight="600">${p.label}</text>
+          `;
+        }).join('')}
+        <text x="${padL - 10}" y="${yAt(maxV) + 4}" text-anchor="end" fill="#9eb3d6" font-size="10">${(maxV / 1000).toFixed(1)}k</text>
+        <text x="${padL - 10}" y="${zeroY + 4}" text-anchor="end" fill="#9eb3d6" font-size="10">0</text>
+        ${minV < 0 ? `<text x="${padL - 10}" y="${yAt(minV) + 4}" text-anchor="end" fill="#f87171" font-size="10">${(minV / 1000).toFixed(1)}k</text>` : ''}
+      `;
+    }
+
+    window.renderSummaryAndChart = function renderSummaryAndChart() {
+      const proj = calculateProjection();
+      const floor = Number(state.safetyFloor ?? 3000);
+      const kpiMonthSel = document.getElementById('kpiMonthSelect');
+      const selIdx = kpiMonthSel ? (parseInt(kpiMonthSel.value || '0', 10) || 0) : 0;
+      const monthRow = proj.rows[selIdx] || proj.rows[0];
+
+      const monthBalEl = document.getElementById('kpiMonthBalance');
+      if (monthBalEl) {
+        monthBalEl.textContent = fmtBRL(monthRow.monthDelta);
+        monthBalEl.className = 'kpi-value ' + (monthRow.monthDelta < 0 ? 'negative' : 'positive');
+      }
+      const monthSubEl = document.getElementById('kpiMonthSub');
+      if (monthSubEl) {
+        monthSubEl.textContent = `Receitas ${fmtBRL(monthRow.incomes)} − Gastos ${fmtBRL(monthRow.expense)}`;
+      }
+
+      const avgEl = document.getElementById('kpiAvgExpense');
+      const avgSubEl = document.getElementById('kpiAvgExpenseSub');
+      if (avgEl) avgEl.textContent = fmtBRL(proj.avgExpense);
+      if (avgSubEl) avgSubEl.textContent = `Total no ano: ${fmtBRL(proj.avgExpense * 12)}`;
+
+      const endEl = document.getElementById('kpiEnd');
+      endEl.textContent = fmtBRL(proj.endBalance);
+      endEl.className = 'kpi-value ' + (proj.endBalance < 0 ? 'negative' : 'positive');
+
+      const breakRow = proj.rows.find(r => r.balance < 0);
+      const floorRow = proj.rows.find(r => r.balance < floor);
+      const safetyEl = document.getElementById('kpiSafetyAlert');
+      const breakBadge = document.getElementById('breakMonthBadge');
+      if (breakRow) {
+        if (safetyEl) safetyEl.textContent = `Alerta: saldo negativo em ${breakRow.name}`;
+        if (breakBadge) {
+          breakBadge.textContent = `Quebra em ${breakRow.name}`;
+          breakBadge.className = 'badge badge-red';
+          breakBadge.style.background = '';
+          breakBadge.style.color = '';
+        }
+      } else if (floorRow) {
+        if (safetyEl) safetyEl.textContent = `Atenção: abaixo da reserva em ${floorRow.name}`;
+        if (breakBadge) {
+          breakBadge.textContent = `Abaixo de ${fmtBRL(floor)} em ${floorRow.name}`;
+          breakBadge.className = 'badge';
+          breakBadge.style.background = 'var(--gold-soft)';
+          breakBadge.style.color = 'var(--gold)';
+        }
+      } else {
+        if (safetyEl) safetyEl.textContent = 'Caixa acima da reserva o ano todo';
+        if (breakBadge) {
+          breakBadge.textContent = 'Caixa positivo o ano todo';
+          breakBadge.className = 'badge';
+          breakBadge.style.background = 'var(--green-soft)';
+          breakBadge.style.color = 'var(--green)';
+        }
+      }
+
+      document.getElementById('kpiRunway').textContent = proj.avgExpense > 0
+        ? `${proj.runwayMonths.toFixed(1)} meses`
+        : '—';
+      document.getElementById('kpiRunwaySub').textContent = proj.avgExpense > 0
+        ? `Total de entradas: ${fmtBRL(proj.totalAvailable)}`
+        : 'Informe seus gastos para calcular';
+
+      renderChartSVG(proj);
+    }
+
+    function renderAll() {
+      const floorInp = document.getElementById('safetyFloorInput');
+      if (floorInp) floorInp.value = state.safetyFloor ?? 3000;
+      renderIncomesTable();
+      renderFixedTable();
+      renderCardsTable();
+      renderMonthsTable();
+      renderSummaryAndChart();
+    }
+
+    // Inicialização
+    populateMonthSelect();
+    const kpiMonthSelectEl = document.getElementById('kpiMonthSelect');
+    if (kpiMonthSelectEl) {
+      kpiMonthSelectEl.addEventListener('change', () => window.renderSummaryAndChart());
+    }
+    const safetyFloorInputEl = document.getElementById('safetyFloorInput');
+    if (safetyFloorInputEl) {
+      safetyFloorInputEl.addEventListener('input', (e) => {
+        state.safetyFloor = parseFloat(e.target.value || '0') || 0;
+        saveState();
+        renderMonthsTable();
+        renderSummaryAndChart();
+      });
+    }
+    renderAll();
+
+    // Eventos de Autenticação
+    const authOverlay = document.getElementById('authOverlay');
+    const authError = document.getElementById('authError');
+    const showAuthErr = msg => {
+      authError.textContent = msg;
+      authError.style.display = 'block';
+    };
+
+    onAuthStateChanged(auth, user => {
+      currentUser = user;
+      if (user) {
+        authOverlay.classList.add('hidden');
+        document.getElementById('userEmail').textContent = user.email || 'Conectado';
+        loadUserData(user.uid);
+      } else {
+        document.getElementById('userEmail').textContent = 'Modo local';
+        setCloudStatus('saved', 'Salvo localmente');
+      }
+    });
+
+    document.getElementById('authForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      authError.style.display = 'none';
+      const email = document.getElementById('authEmail').value.trim();
+      const pass = document.getElementById('authPassword').value;
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        showToast('Login realizado!');
+      } catch {
+        showAuthErr('E-mail ou senha inválidos.');
+      }
+    });
+
+    document.getElementById('btnRegister').addEventListener('click', async () => {
+      authError.style.display = 'none';
+      const email = document.getElementById('authEmail').value.trim();
+      const pass = document.getElementById('authPassword').value;
+      if (!email || pass.length < 6) {
+        return showAuthErr('Informe um e-mail válido e senha com pelo menos 6 caracteres.');
+      }
+      try {
+        await createUserWithEmailAndPassword(auth, email, pass);
+        showToast('Conta criada com sucesso!');
+      } catch {
+        showAuthErr('Não foi possível criar a conta.');
+      }
+    });
+
+    document.getElementById('btnSkipLogin').addEventListener('click', () => {
+      authOverlay.classList.add('hidden');
+    });
+  </script>
+</body>
+</html>
